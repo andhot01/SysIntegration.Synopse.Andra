@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BookingService/BookingService.csproj" />
+  <Project Path="PaymentService/PaymentService.csproj" />
+  <Project Path="Shared.Contracts/Shared.Contracts.csproj" />
+  <Project Path="Tests/Tests.csproj" />
+</Solution>
