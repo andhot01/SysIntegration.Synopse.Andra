@@ -1,0 +1,1 @@
+# SysIntegration.Synopse.Andra
