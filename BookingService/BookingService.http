@@ -1,6 +1,28 @@
-@BookingService_HostAddress = http://localhost:5003
+@BookingService_HostAddress = http://localhost:5101
 
-GET {{BookingService_HostAddress}}/weatherforecast/
-Accept: application/json
+### Check available tickets
+GET {{BookingService_HostAddress}}/api/reservations/inventory
 
-###
+### Customer A reserves two tickets
+POST {{BookingService_HostAddress}}/api/reservations
+Content-Type: application/json
+
+{
+    "customerId": "customer-a",
+    "ticketQuantity": 2
+}
+
+### Customer B attempts to reserve two tickets
+POST {{BookingService_HostAddress}}/api/reservations
+Content-Type: application/json
+
+{
+    "customerId": "customer-b",
+    "ticketQuantity": 2
+}
+
+### Get all reservations
+GET {{BookingService_HostAddress}}/api/reservations
+
+### Check remaining tickets
+GET {{BookingService_HostAddress}}/api/reservations/inventory
