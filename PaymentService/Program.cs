@@ -1,10 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using PaymentService.Data;
 using EasyNetQ;
+using PaymentService.Services;
+using PaymentService.Messaging;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters
+            .Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<PaymentDbContext>(options =>
@@ -14,6 +22,10 @@ builder.Services.AddDbContext<PaymentDbContext>(options =>
 builder.Services.AddSingleton<IBus>(_ =>
     RabbitHutch.CreateBus(
         builder.Configuration.GetConnectionString("RabbitMQ")!));
+
+builder.Services.AddScoped<PaymentProcessor>();
+
+builder.Services.AddHostedService<PaymentCommandSubscriber>();
 
 var app = builder.Build();
 
