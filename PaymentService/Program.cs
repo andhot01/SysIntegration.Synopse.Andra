@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PaymentService.Data;
+using EasyNetQ;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +10,10 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<PaymentDbContext>(options =>
     options.UseNpgsql(
         builder.Configuration.GetConnectionString("PaymentDb")));
+
+builder.Services.AddSingleton<IBus>(_ =>
+    RabbitHutch.CreateBus(
+        builder.Configuration.GetConnectionString("RabbitMQ")!));
 
 var app = builder.Build();
 
