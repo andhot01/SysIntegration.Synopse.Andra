@@ -50,6 +50,19 @@ public class PaymentEventSubscriber : BackgroundService
                         .HandlePaymentFailedAsync(message);
                 });
 
+        using var refundedSubscription =
+        await _bus.PubSub.SubscribeAsync<PaymentRefundedEvent>(
+            "booking-service-payment-refunded",
+            async message =>
+            {
+                using var scope = _scopeFactory.CreateScope();
+
+                var orchestrator = scope.ServiceProvider
+                    .GetRequiredService<ReservationSagaOrchestrator>();
+
+                await orchestrator.HandlePaymentRefundedAsync(message);
+            });
+            
         await Task.Delay(
             Timeout.Infinite,
             stoppingToken);

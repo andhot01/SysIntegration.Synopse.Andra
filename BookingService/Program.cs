@@ -29,6 +29,8 @@ builder.Services.AddScoped<ReservationSagaOrchestrator>();
 
 builder.Services.AddHostedService<PaymentEventSubscriber>();
 
+builder.Services.AddHostedService<ReservationExpirationWorker>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
