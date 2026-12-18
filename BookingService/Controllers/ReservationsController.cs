@@ -12,13 +12,16 @@ public class ReservationsController : ControllerBase
 {
     private readonly ReservationService _reservationService;
     private readonly BookingDbContext _db;
+    private readonly ReservationSagaOrchestrator _orchestrator;
 
     public ReservationsController(
         ReservationService reservationService,
-        BookingDbContext db)
+        BookingDbContext db,
+        ReservationSagaOrchestrator orchestrator)
     {
         _reservationService = reservationService;
         _db = db;
+        _orchestrator = orchestrator;
     }
 
     [HttpPost]
@@ -40,6 +43,8 @@ public class ReservationsController : ControllerBase
         {
             return Conflict("Not enough tickets available.");
         }
+
+        await _orchestrator.StartAsync(reservation);
 
         return CreatedAtAction(
             nameof(GetById),

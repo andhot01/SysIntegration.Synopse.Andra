@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using BookingService.Services;
 using System.Text.Json.Serialization;
 using EasyNetQ;
+using BookingService.Messaging;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,10 @@ builder.Services.AddDbContext<BookingDbContext>(options =>
 builder.Services.AddSingleton<IBus>(_ =>
     RabbitHutch.CreateBus(
         builder.Configuration.GetConnectionString("RabbitMQ")!));
+
+builder.Services.AddScoped<ReservationSagaOrchestrator>();
+
+builder.Services.AddHostedService<PaymentEventSubscriber>();
 
 var app = builder.Build();
 
